@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Java Streams API — LeetCode Revision Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #13161e;
+    --card: #1a1d27;
+    --border: #252836;
+    --accent: #5c7cfa;
+    --accent2: #f77f4a;
+    --accent3: #4fc99e;
+    --accent4: #e879a0;
+    --accent5: #f4c542;
+    --text: #e2e5f0;
+    --muted: #6b7394;
+    --code-bg: #0a0c12;
+    --kw: #c792ea;
+    --fn: #82aaff;
+    --str: #c3e88d;
+    --num: #f78c6c;
+    --cm: #546e7a;
+    --type: #ffcb6b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.75;
+    letter-spacing: 0.01em;
+  }
+
+  /* ── LAYOUT ── */
+  .shell { display: flex; min-height: 100vh; }
+  nav {
+    width: 240px;
+    min-width: 240px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 24px 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+  nav::-webkit-scrollbar { width: 4px; }
+  nav::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+  main { flex: 1; padding: 40px 48px; max-width: 1100px; }
+
+  /* ── NAV ── */
+  .nav-logo {
+    padding: 0 20px 20px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+  .nav-logo h2 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; color: var(--accent); letter-spacing: 0.1em; text-transform: uppercase; font-weight: 700; }
+  .nav-logo p { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted); margin-top: 4px; }
+  nav ul { list-style: none; padding: 0 12px; }
+  nav ul li { margin: 2px 0; }
+  nav ul li a {
+    display: block;
+    padding: 7px 12px;
+    border-radius: 6px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 13px;
+    color: var(--muted);
+    text-decoration: none;
+    transition: all 0.15s;
+    font-weight: 500;
+    line-height: 1.5;
+  }
+  nav ul li a:hover { color: var(--text); background: var(--card); }
+  nav ul li a.active { color: var(--accent); background: rgba(92,124,250,0.1); }
+  .nav-section { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 10px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); padding: 16px 12px 4px; font-weight: 700; }
+
+  /* ── HEADINGS ── */
+  .page-title {
+    font-size: 40px;
+    font-weight: 800;
+    line-height: 1.2;
+    margin-bottom: 10px;
+    letter-spacing: -0.02em;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent4) 60%, var(--accent2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .page-sub { color: var(--muted); margin-bottom: 40px; font-size: 15.5px; line-height: 1.7; font-weight: 400; }
+  h2 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin: 52px 0 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    line-height: 1.3;
+  }
+  h2 .tag {
+    font-size: 10.5px;
+    padding: 3px 9px;
+    border-radius: 20px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+  h3 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 15.5px;
+    font-weight: 700;
+    margin: 28px 0 12px;
+    color: var(--accent2);
+    letter-spacing: -0.005em;
+    line-height: 1.4;
+  }
+  h4 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin: 20px 0 8px;
+    line-height: 1.5;
+  }
+
+  /* ── CARDS & GRID ── */
+  .grid { display: grid; gap: 14px; }
+  .grid-2 { grid-template-columns: 1fr 1fr; }
+  .grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+  }
+  .card-title {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    font-weight: 700;
+    margin-bottom: 10px;
+    line-height: 1.5;
+  }
+  .pill {
+    display: inline-block;
+    font-size: 11px;
+    padding: 2px 9px;
+    border-radius: 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600;
+  }
+  .pill-blue  { background: rgba(92,124,250,0.15);  color: var(--accent);  border: 1px solid rgba(92,124,250,0.3); }
+  .pill-green { background: rgba(79,201,158,0.15); color: var(--accent3); border: 1px solid rgba(79,201,158,0.3); }
+  .pill-orange{ background: rgba(247,127,74,0.15); color: var(--accent2); border: 1px solid rgba(247,127,74,0.3); }
+  .pill-pink  { background: rgba(232,121,160,0.15); color: var(--accent4); border: 1px solid rgba(232,121,160,0.3); }
+  .pill-yellow{ background: rgba(244,197,66,0.15); color: var(--accent5); border: 1px solid rgba(244,197,66,0.3); }
+
+  /* ── CODE ── */
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 18px;
+    overflow-x: auto;
+    margin: 10px 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 1.7;
+  }
+  code { font-family: 'JetBrains Mono', monospace; font-size: 12.5px; }
+  p code, li code {
+    background: rgba(92,124,250,0.1);
+    color: var(--accent);
+    padding: 1px 5px;
+    border-radius: 3px;
+  }
+  .kw  { color: var(--kw); }
+  .fn  { color: var(--fn); }
+  .str { color: var(--str); }
+  .num { color: var(--num); }
+  .cm  { color: var(--cm); }
+  .ty  { color: var(--type); }
+  .op  { color: #89ddff; }
+
+  /* ── TABLE ── */
+  .tbl-wrap { overflow-x: auto; margin: 12px 0; border-radius: 10px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    background: var(--surface);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 11px 16px;
+    text-align: left;
+    color: var(--muted);
+    font-weight: 700;
+  }
+  td {
+    padding: 11px 16px;
+    border-top: 1px solid var(--border);
+    vertical-align: top;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 13.5px;
+    line-height: 1.65;
+  }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+  td code { font-size: 12px; }
+  td:first-child code { color: var(--fn); }
+
+  /* ── ALERT BOXES ── */
+  .alert {
+    border-radius: 8px;
+    padding: 13px 18px;
+    margin: 14px 0;
+    font-size: 14px;
+    line-height: 1.7;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    border-left: 3px solid;
+    display: flex;
+    gap: 11px;
+    align-items: flex-start;
+  }
+  .alert-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+  .alert-warn  { background: rgba(244,197,66,0.07);  border-color: var(--accent5); }
+  .alert-tip   { background: rgba(79,201,158,0.07);  border-color: var(--accent3); }
+  .alert-err   { background: rgba(232,121,160,0.07); border-color: var(--accent4); }
+  .alert-info  { background: rgba(92,124,250,0.07);  border-color: var(--accent); }
+
+  /* ── CHEAT TABLE ── */
+  .cheat { background: var(--card); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); margin: 16px 0; }
+  .cheat-header { background: var(--surface); padding: 12px 20px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 700; color: var(--muted); }
+  .cheat table { width: 100%; }
+  .cheat td { padding: 10px 20px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13.5px; line-height: 1.65; }
+  .cheat tr:nth-child(even) td { background: rgba(255,255,255,0.015); }
+
+  /* ── SECTIONS ── */
+  section { margin-bottom: 24px; }
+  ul.list { padding-left: 20px; }
+  ul.list li { margin: 6px 0; font-size: 14px; line-height: 1.7; font-family: 'Plus Jakarta Sans', sans-serif; }
+  .two-col-code { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  /* ── STICKY HEADER ── */
+  .page-header {
+    position: sticky;
+    top: 0;
+    background: rgba(13,15,20,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 0 10px;
+    margin: 0 -48px 32px;
+    padding: 10px 48px;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .page-header span { font-size: 12px; color: var(--muted); }
+  .breadcrumb { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; color: var(--muted); font-weight: 500; }
+  .breadcrumb b { color: var(--accent); }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 6px; }
+
+  /* ── QUICK REF BADGE ── */
+  .qr { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .qr-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--fn);
+    cursor: default;
+    transition: border-color 0.15s;
+  }
+  .qr-item:hover { border-color: var(--accent); color: var(--accent); }
+
+  @media (max-width: 900px) {
+    nav { display: none; }
+    main { padding: 24px 20px; }
+    .grid-2, .grid-3, .two-col-code { grid-template-columns: 1fr; }
+    .page-header { margin: 0 -20px 24px; padding: 10px 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- ═══════════════════════════ SIDEBAR NAV ═══════════════════════════ -->
+<nav>
+  <div class="nav-logo">
+    <h2>Streams Guide</h2>
+    <p>Java 8+ · LeetCode Edition</p>
+  </div>
+  <ul>
+    <div class="nav-section">Foundations</div>
+    <li><a href="#anatomy">Stream Anatomy</a></li>
+    <li><a href="#creation">Stream Creation</a></li>
+
+    <div class="nav-section">Intermediate Ops</div>
+    <li><a href="#filter-map">filter / map</a></li>
+    <li><a href="#flatmap">flatMap</a></li>
+    <li><a href="#sorting">sorted / distinct</a></li>
+    <li><a href="#peek-limit">peek / limit / skip</a></li>
+
+    <div class="nav-section">Terminal Ops</div>
+    <li><a href="#collect">collect</a></li>
+    <li><a href="#reduce">reduce / fold</a></li>
+    <li><a href="#match-find">match / find</a></li>
+    <li><a href="#count-stats">count / stats</a></li>
+
+    <div class="nav-section">Collectors</div>
+    <li><a href="#to-collections">toList / toSet / toMap</a></li>
+    <li><a href="#grouping">groupingBy</a></li>
+    <li><a href="#partitioning">partitioningBy</a></li>
+    <li><a href="#joining">joining / counting</a></li>
+
+    <div class="nav-section">Collections</div>
+    <li><a href="#list-ops">List Patterns</a></li>
+    <li><a href="#map-ops">Map Patterns</a></li>
+    <li><a href="#set-ops">Set Patterns</a></li>
+    <li><a href="#array-ops">Array Patterns</a></li>
+
+    <div class="nav-section">Reference</div>
+    <li><a href="#cheatsheet">⚡ Cheat Sheet</a></li>
+    <li><a href="#gotchas">⚠ Gotchas</a></li>
+    <li><a href="#lc-patterns">🏆 LC Patterns</a></li>
+  </ul>
+</nav>
+
+<!-- ═══════════════════════════ MAIN ═══════════════════════════ -->
+<main>
+  <div class="page-header">
+    <span class="breadcrumb">Java Streams · <b>Complete Reference</b></span>
+    <span>·</span>
+    <span>Java 8 – 21</span>
+  </div>
+
+  <h1 class="page-title">Java Streams API</h1>
+  <p class="page-sub">Exhaustive revision guide for competitive programming — every operation, every collection, every trap.</p>
+
+  <!-- ──────────────── ANATOMY ──────────────── -->
+  <h2 id="anatomy">Stream Anatomy <span class="tag pill-blue">core concept</span></h2>
+  <div class="alert alert-info"><span class="alert-icon">💡</span><div>A Stream is a <b>lazy pipeline</b>. Nothing executes until a <b>terminal operation</b> is called. Intermediate ops return a new Stream. A stream can only be consumed <b>once</b>.</div></div>
+
+  <pre><span class="cm">// Structure: Source → [Intermediate ops...] → Terminal op</span>
+collection.<span class="fn">stream</span>()               <span class="cm">// SOURCE</span>
+          .<span class="fn">filter</span>(x <span class="op">-></span> x > 0)     <span class="cm">// INTERMEDIATE (lazy)</span>
+          .<span class="fn">map</span>(x <span class="op">-></span> x * 2)        <span class="cm">// INTERMEDIATE (lazy)</span>
+          .<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">toList</span>());  <span class="cm">// TERMINAL (triggers execution)</span></pre>
+
+  <div class="grid grid-3" style="margin-top:16px">
+    <div class="card">
+      <div class="card-title" style="color:var(--accent)">Intermediate Ops</div>
+      <div style="font-size:13px;color:var(--muted)">Return a <code>Stream&lt;T&gt;</code>. Lazy — executed only when terminal op is called. Chainable.</div>
+      <div class="qr" style="margin-top:10px">
+        <span class="qr-item">filter</span><span class="qr-item">map</span><span class="qr-item">flatMap</span><span class="qr-item">sorted</span><span class="qr-item">distinct</span><span class="qr-item">peek</span><span class="qr-item">limit</span><span class="qr-item">skip</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--accent3)">Terminal Ops</div>
+      <div style="font-size:13px;color:var(--muted)">Consume the stream. Return a value or side effect. <b>Stream is done after this.</b></div>
+      <div class="qr" style="margin-top:10px">
+        <span class="qr-item">collect</span><span class="qr-item">reduce</span><span class="qr-item">forEach</span><span class="qr-item">count</span><span class="qr-item">findFirst</span><span class="qr-item">anyMatch</span><span class="qr-item">min</span><span class="qr-item">max</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--accent2)">Primitive Streams</div>
+      <div style="font-size:13px;color:var(--muted)">Avoid boxing overhead. Use for numerical ops.</div>
+      <div class="qr" style="margin-top:10px">
+        <span class="qr-item">IntStream</span><span class="qr-item">LongStream</span><span class="qr-item">DoubleStream</span>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-top:8px">Extra ops: <code>sum()</code>, <code>average()</code>, <code>summaryStatistics()</code></div>
+    </div>
+  </div>
+
+  <!-- ──────────────── CREATION ──────────────── -->
+  <h2 id="creation">Stream Creation <span class="tag pill-green">sources</span></h2>
+
+  <h3>From Collections</h3>
+  <pre><span class="cm">// List → Stream</span>
+<span class="ty">List</span>&lt;<span class="ty">Integer</span>&gt; list <span class="op">=</span> <span class="ty">List</span>.<span class="fn">of</span>(<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>);
+<span class="ty">Stream</span>&lt;<span class="ty">Integer</span>&gt; s <span class="op">=</span> list.<span class="fn">stream</span>();
+<span class="ty">Stream</span>&lt;<span class="ty">Integer</span>&gt; ps <span class="op">=</span> list.<span class="fn">parallelStream</span>();  <span class="cm">// avoid in LC (non-deterministic)</span>
+
+<span class="cm">// Set → Stream (unordered)</span>
+<span class="ty">Set</span>&lt;<span class="ty">String</span>&gt; set <span class="op">=</span> <span class="ty">Set</span>.<span class="fn">of</span>(<span class="str">"a"</span>, <span class="str">"b"</span>, <span class="str">"c"</span>);
+set.<span class="fn">stream</span>().<span class="fn">forEach</span>(<span class="ty">System</span>.out::<span class="fn">println</span>);
+
+<span class="cm">// Map → Stream (must choose entrySet / keySet / values)</span>
+<span class="ty">Map</span>&lt;<span class="ty">String</span>, <span class="ty">Integer</span>&gt; map <span class="op">=</span> <span class="ty">Map</span>.<span class="fn">of</span>(<span class="str">"a"</span>, <span class="num">1</span>, <span class="str">"b"</span>, <span class="num">2</span>);
+map.<span class="fn">entrySet</span>().<span class="fn">stream</span>()   <span class="cm">// Stream&lt;Map.Entry&lt;K,V&gt;&gt; ← most powerful</span>
+map.<span class="fn">keySet</span>().<span class="fn">stream</span>()     <span class="cm">// Stream&lt;K&gt;</span>
+map.<span class="fn">values</span>().<span class="fn">stream</span>()     <span class="cm">// Stream&lt;V&gt;</span></pre>
+
+  <h3>From Arrays</h3>
+  <pre><span class="kw">int</span>[] arr <span class="op">=</span> {<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>};
+<span class="ty">IntStream</span> is <span class="op">=</span> <span class="ty">Arrays</span>.<span class="fn">stream</span>(arr);             <span class="cm">// primitive stream — no boxing</span>
+<span class="ty">IntStream</span> range <span class="op">=</span> <span class="ty">Arrays</span>.<span class="fn">stream</span>(arr, <span class="num">1</span>, <span class="num">3</span>);    <span class="cm">// subarray [1,3)</span>
+
+<span class="ty">String</span>[] words <span class="op">=</span> {<span class="str">"hello"</span>, <span class="str">"world"</span>};
+<span class="ty">Stream</span>&lt;<span class="ty">String</span>&gt; ws <span class="op">=</span> <span class="ty">Arrays</span>.<span class="fn">stream</span>(words);        <span class="cm">// boxed stream</span></pre>
+
+  <h3>Factory Methods</h3>
+  <pre><span class="cm">// Range-based (very common in LC!)</span>
+<span class="ty">IntStream</span>.<span class="fn">range</span>(<span class="num">0</span>, <span class="num">5</span>)        <span class="cm">// 0,1,2,3,4  (exclusive end)</span>
+<span class="ty">IntStream</span>.<span class="fn">rangeClosed</span>(<span class="num">1</span>, <span class="num">5</span>)  <span class="cm">// 1,2,3,4,5  (inclusive end)</span>
+
+<span class="cm">// From values directly</span>
+<span class="ty">Stream</span>.<span class="fn">of</span>(<span class="str">"a"</span>, <span class="str">"b"</span>, <span class="str">"c"</span>)
+<span class="ty">IntStream</span>.<span class="fn">of</span>(<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>)
+
+<span class="cm">// Infinite streams (always use limit!)</span>
+<span class="ty">Stream</span>.<span class="fn">iterate</span>(<span class="num">0</span>, n <span class="op">-></span> n + <span class="num">1</span>).<span class="fn">limit</span>(<span class="num">10</span>)     <span class="cm">// 0..9</span>
+<span class="ty">Stream</span>.<span class="fn">generate</span>(<span class="ty">Math</span>::<span class="fn">random</span>).<span class="fn">limit</span>(<span class="num">5</span>)
+
+<span class="cm">// Empty / concat</span>
+<span class="ty">Stream</span>.<span class="fn">empty</span>()
+<span class="ty">Stream</span>.<span class="fn">concat</span>(stream1, stream2)</pre>
+
+  <h3>String → Stream</h3>
+  <pre><span class="cm">// Each character as IntStream</span>
+<span class="str">"hello"</span>.<span class="fn">chars</span>()                         <span class="cm">// IntStream of char codes</span>
+<span class="str">"hello"</span>.<span class="fn">chars</span>().<span class="fn">mapToObj</span>(c <span class="op">-></span> (<span class="kw">char</span>) c)  <span class="cm">// Stream&lt;Character&gt;</span>
+
+<span class="cm">// Split string</span>
+<span class="ty">Arrays</span>.<span class="fn">stream</span>(<span class="str">"a,b,c"</span>.<span class="fn">split</span>(<span class="str">","</span>))        <span class="cm">// Stream&lt;String&gt;</span>
+
+<span class="cm">// Lines</span>
+<span class="str">"line1\nline2"</span>.<span class="fn">lines</span>()                    <span class="cm">// Stream&lt;String&gt; (Java 11+)</span></pre>
+
+
+  <!-- ──────────────── FILTER / MAP ──────────────── -->
+  <h2 id="filter-map">filter / map / mapTo* <span class="tag pill-blue">intermediate</span></h2>
+
+  <h3>filter</h3>
+  <pre><span class="cm">// Signature: filter(Predicate&lt;T&gt; predicate) → Stream&lt;T&gt;</span>
+list.<span class="fn">stream</span>().<span class="fn">filter</span>(x <span class="op">-></span> x <span class="op">></span> <span class="num">0</span>)
+list.<span class="fn">stream</span>().<span class="fn">filter</span>(x <span class="op">-></span> x <span class="op">%</span> <span class="num">2</span> <span class="op">==</span> <span class="num">0</span>)
+list.<span class="fn">stream</span>().<span class="fn">filter</span>(<span class="ty">Objects</span>::<span class="fn">nonNull</span>)     <span class="cm">// filter nulls</span>
+list.<span class="fn">stream</span>().<span class="fn">filter</span>(s <span class="op">-></span> !s.<span class="fn">isEmpty</span>())
+list.<span class="fn">stream</span>().<span class="fn">filter</span>(s <span class="op">-></span> s.<span class="fn">startsWith</span>(<span class="str">"A"</span>))
+
+<span class="cm">// Chain multiple filters (same as &&)</span>
+list.<span class="fn">stream</span>()
+    .<span class="fn">filter</span>(x <span class="op">-></span> x <span class="op">></span> <span class="num">0</span>)
+    .<span class="fn">filter</span>(x <span class="op">-></span> x <span class="op"><</span> <span class="num">100</span>)</pre>
+
+  <h3>map (value transformation)</h3>
+  <pre><span class="cm">// Signature: map(Function&lt;T,R&gt; mapper) → Stream&lt;R&gt;</span>
+
+<span class="cm">// Object → Object</span>
+list.<span class="fn">stream</span>().<span class="fn">map</span>(<span class="ty">String</span>::<span class="fn">toUpperCase</span>)
+list.<span class="fn">stream</span>().<span class="fn">map</span>(x <span class="op">-></span> x * x)
+
+<span class="cm">// Object → int/long/double  (avoids boxing)</span>
+list.<span class="fn">stream</span>().<span class="fn">mapToInt</span>(<span class="ty">Integer</span>::<span class="fn">intValue</span>)   <span class="cm">// Stream&lt;Integer&gt; → IntStream</span>
+list.<span class="fn">stream</span>().<span class="fn">mapToInt</span>(s <span class="op">-></span> s.<span class="fn">length</span>())
+list.<span class="fn">stream</span>().<span class="fn">mapToLong</span>(<span class="ty">Long</span>::<span class="fn">parseLong</span>)
+list.<span class="fn">stream</span>().<span class="fn">mapToDouble</span>(<span class="ty">Double</span>::<span class="fn">parseDouble</span>)
+
+<span class="cm">// int/long/double → Object  (add boxing)</span>
+<span class="ty">IntStream</span>.<span class="fn">range</span>(<span class="num">0</span>, <span class="num">5</span>).<span class="fn">mapToObj</span>(i <span class="op">-></span> <span class="str">"item"</span> <span class="op">+</span> i)  <span class="cm">// IntStream → Stream&lt;String&gt;</span>
+<span class="ty">IntStream</span>.<span class="fn">range</span>(<span class="num">0</span>, <span class="num">5</span>).<span class="fn">boxed</span>()                    <span class="cm">// IntStream → Stream&lt;Integer&gt;</span>
+
+<span class="cm">// Map entry transformations</span>
+map.<span class="fn">entrySet</span>().<span class="fn">stream</span>()
+   .<span class="fn">map</span>(<span class="ty">Map.Entry</span>::<span class="fn">getKey</span>)       <span class="cm">// extract keys</span>
+   .<span class="fn">map</span>(<span class="ty">Map.Entry</span>::<span class="fn">getValue</span>)     <span class="cm">// extract values</span>
+   .<span class="fn">map</span>(e <span class="op">-></span> e.<span class="fn">getKey</span>() <span class="op">+</span> <span class="str">"="</span> <span class="op">+</span> e.<span class="fn">getValue</span>())</pre>
+
+  <div class="alert alert-warn"><span class="alert-icon">⚠️</span><div><b>map vs mapToInt</b> — always prefer <code>mapToInt</code>/<code>mapToLong</code> when your values are numbers. Avoids unnecessary boxing/unboxing overhead and unlocks <code>sum()</code>, <code>average()</code>, <code>min()</code>, <code>max()</code> directly.</div></div>
+
+  <!-- ──────────────── FLATMAP ──────────────── -->
+  <h2 id="flatmap">flatMap <span class="tag pill-blue">intermediate</span></h2>
+  <div class="alert alert-info"><span class="alert-icon">💡</span><div><b>flatMap</b> = map + flatten. Each element maps to a <b>Stream</b>, then all those streams are merged into one flat stream. Essential for nested collections.</div></div>
+  <pre><span class="cm">// Signature: flatMap(Function&lt;T, Stream&lt;R&gt;&gt;) → Stream&lt;R&gt;</span>
+
+<span class="cm">// Flatten a list of lists</span>
+<span class="ty">List</span>&lt;<span class="ty">List</span>&lt;<span class="ty">Integer</span>&gt;&gt; nested <span class="op">=</span> <span class="ty">List</span>.<span class="fn">of</span>(<span class="ty">List</span>.<span class="fn">of</span>(<span class="num">1</span>,<span class="num">2</span>), <span class="ty">List</span>.<span class="fn">of</span>(<span class="num">3</span>,<span class="num">4</span>));
+<span class="ty">List</span>&lt;<span class="ty">Integer</span>&gt; flat <span class="op">=</span> nested.<span class="fn">stream</span>()
+    .<span class="fn">flatMap</span>(<span class="ty">Collection</span>::<span class="fn">stream</span>)
+    .<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">toList</span>());  <span class="cm">// [1,2,3,4]</span>
+
+<span class="cm">// Split strings and flatten</span>
+<span class="ty">List</span>&lt;<span class="ty">String</span>&gt; sentences <span class="op">=</span> <span class="ty">List</span>.<span class="fn">of</span>(<span class="str">"hello world"</span>, <span class="str">"foo bar"</span>);
+<span class="ty">List</span>&lt;<span class="ty">String</span>&gt; words <span class="op">=</span> sentences.<span class="fn">stream</span>()
+    .<span class="fn">flatMap</span>(s <span class="op">-></span> <span class="ty">Arrays</span>.<span class="fn">stream</span>(s.<span class="fn">split</span>(<span class="str">" "</span>)))
+    .<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">toList</span>());
+
+<span class="cm">// flatMapToInt for nested int arrays</span>
+<span class="kw">int</span>[][] matrix <span class="op">=</span> {{<span class="num">1</span>,<span class="num">2</span>},{<span class="num">3</span>,<span class="num">4</span>}};
+<span class="ty">IntStream</span> all <span class="op">=</span> <span class="ty">Arrays</span>.<span class="fn">stream</span>(matrix)
+    .<span class="fn">flatMapToInt</span>(<span class="ty">Arrays</span>::<span class="fn">stream</span>);       <span class="cm">// flat IntStream: 1,2,3,4</span>
+
+<span class="cm">// Characters from list of strings</span>
+<span class="ty">List</span>&lt;<span class="ty">String</span>&gt; strs <span class="op">=</span> <span class="ty">List</span>.<span class="fn">of</span>(<span class="str">"abc"</span>, <span class="str">"de"</span>);
+strs.<span class="fn">stream</span>()
+    .<span class="fn">flatMapToInt</span>(<span class="ty">String</span>::<span class="fn">chars</span>)
+    .<span class="fn">mapToObj</span>(c <span class="op">-></span> (<span class="kw">char</span>) c)
+    .<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">toList</span>());    <span class="cm">// ['a','b','c','d','e']</span></pre>
+
+  <div class="alert alert-tip"><span class="alert-icon">✅</span><div><b>Rule of thumb:</b> If your lambda returns a <code>Stream</code>, use <code>flatMap</code>. If it returns a value, use <code>map</code>.</div></div>
+
+  <!-- ──────────────── SORTING / DISTINCT ──────────────── -->
+  <h2 id="sorting">sorted / distinct / limit / skip <span class="tag pill-blue">intermediate</span></h2>
+  <pre><span class="cm">// Natural order (Comparable)</span>
+list.<span class="fn">stream</span>().<span class="fn">sorted</span>()
+
+<span class="cm">// Custom Comparator</span>
+list.<span class="fn">stream</span>().<span class="fn">sorted</span>(<span class="ty">Comparator</span>.<span class="fn">reverseOrder</span>())
+list.<span class="fn">stream</span>().<span class="fn">sorted</span>(<span class="ty">Comparator</span>.<span class="fn">comparing</span>(<span class="ty">String</span>::<span class="fn">length</span>))
+list.<span class="fn">stream</span>().<span class="fn">sorted</span>(<span class="ty">Comparator</span>.<span class="fn">comparing</span>(<span class="ty">String</span>::<span class="fn">length</span>).<span class="fn">reversed</span>())
+
+<span class="cm">// Multi-key sort (thenComparing)</span>
+list.<span class="fn">stream</span>().<span class="fn">sorted</span>(
+    <span class="ty">Comparator</span>.<span class="fn">comparing</span>(<span class="ty">Person</span>::<span class="fn">getAge</span>)
+              .<span class="fn">thenComparing</span>(<span class="ty">Person</span>::<span class="fn">getName</span>)
+)
+
+<span class="cm">// Sort by numeric key (avoids boxing comparator)</span>
+list.<span class="fn">stream</span>().<span class="fn">sorted</span>(<span class="ty">Comparator</span>.<span class="fn">comparingInt</span>(<span class="ty">String</span>::<span class="fn">length</span>))
+list.<span class="fn">stream</span>().<span class="fn">sorted</span>(<span class="ty">Comparator</span>.<span class="fn">comparingLong</span>(...))
+list.<span class="fn">stream</span>().<span class="fn">sorted</span>(<span class="ty">Comparator</span>.<span class="fn">comparingDouble</span>(...))
+
+<span class="cm">// Distinct (uses equals/hashCode)</span>
+list.<span class="fn">stream</span>().<span class="fn">distinct</span>()
+
+<span class="cm">// limit & skip (like pagination)</span>
+list.<span class="fn">stream</span>().<span class="fn">limit</span>(<span class="num">5</span>)            <span class="cm">// first 5</span>
+list.<span class="fn">stream</span>().<span class="fn">skip</span>(<span class="num">2</span>)             <span class="cm">// skip first 2</span>
+list.<span class="fn">stream</span>().<span class="fn">skip</span>(<span class="num">2</span>).<span class="fn">limit</span>(<span class="num">3</span>)   <span class="cm">// elements 2,3,4 (0-indexed)</span></pre>
+
+  <!-- ──────────────── PEEK ──────────────── -->
+  <h2 id="peek-limit">peek <span class="tag pill-blue">intermediate</span></h2>
+  <pre><span class="cm">// peek: side-effect for debugging — doesn't modify stream</span>
+list.<span class="fn">stream</span>()
+    .<span class="fn">filter</span>(x <span class="op">-></span> x <span class="op">></span> <span class="num">0</span>)
+    .<span class="fn">peek</span>(x <span class="op">-></span> <span class="ty">System</span>.out.<span class="fn">println</span>(<span class="str">"after filter: "</span> <span class="op">+</span> x))
+    .<span class="fn">map</span>(x <span class="op">-></span> x * <span class="num">2</span>)
+    .<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">toList</span>());</pre>
+  <div class="alert alert-warn"><span class="alert-icon">⚠️</span><div>Never use <code>peek</code> for logic — only debugging. Its execution is not guaranteed in optimized pipelines.</div></div>
+
+  <!-- ──────────────── COLLECT ──────────────── -->
+  <h2 id="collect">collect — Terminal Op <span class="tag pill-orange">terminal</span></h2>
+  <pre><span class="cm">// Signature: collect(Collector&lt;T,A,R&gt;) → R</span>
+<span class="cm">// The most powerful terminal op. Pair with Collectors.*</span></pre>
+
+  <!-- ──────────────── REDUCE ──────────────── -->
+  <h2 id="reduce">reduce / fold <span class="tag pill-orange">terminal</span></h2>
+  <pre><span class="cm">// Signature 1: reduce(BinaryOperator) → Optional&lt;T&gt;</span>
+<span class="ty">Optional</span>&lt;<span class="ty">Integer</span>&gt; sum <span class="op">=</span> list.<span class="fn">stream</span>().<span class="fn">reduce</span>(<span class="ty">Integer</span>::<span class="fn">sum</span>);
+<span class="ty">Optional</span>&lt;<span class="ty">Integer</span>&gt; max <span class="op">=</span> list.<span class="fn">stream</span>().<span class="fn">reduce</span>(<span class="ty">Integer</span>::<span class="fn">max</span>);
+
+<span class="cm">// Signature 2: reduce(identity, BinaryOperator) → T  (no Optional)</span>
+<span class="kw">int</span> sum <span class="op">=</span> list.<span class="fn">stream</span>().<span class="fn">reduce</span>(<span class="num">0</span>, <span class="ty">Integer</span>::<span class="fn">sum</span>);
+<span class="kw">int</span> product <span class="op">=</span> list.<span class="fn">stream</span>().<span class="fn">reduce</span>(<span class="num">1</span>, (a, b) <span class="op">-></span> a <span class="op">*</span> b);
+<span class="ty">String</span> concat <span class="op">=</span> words.<span class="fn">stream</span>().<span class="fn">reduce</span>(<span class="str">""</span>, (a, b) <span class="op">-></span> a <span class="op">+</span> b);
+
+<span class="cm">// Prefer primitive stream shortcuts over reduce for numbers</span>
+<span class="kw">int</span> sum <span class="op">=</span> list.<span class="fn">stream</span>().<span class="fn">mapToInt</span>(<span class="ty">Integer</span>::<span class="fn">intValue</span>).<span class="fn">sum</span>();
+<span class="ty">OptionalInt</span> max <span class="op">=</span> <span class="ty">IntStream</span>.<span class="fn">of</span>(<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>).<span class="fn">max</span>();
+
+<span class="cm">// String joining via reduce (prefer Collectors.joining)</span>
+<span class="ty">String</span> joined <span class="op">=</span> words.<span class="fn">stream</span>().<span class="fn">reduce</span>(<span class="str">""</span>, (a,b) <span class="op">-></span> a.<span class="fn">isEmpty</span>() <span class="op">?</span> b : a+<span class="str">","</span>+b);</pre>
+
+  <!-- ──────────────── MATCH / FIND ──────────────── -->
+  <h2 id="match-find">anyMatch / allMatch / noneMatch / findFirst / findAny <span class="tag pill-orange">terminal</span></h2>
+  <pre><span class="cm">// All take Predicate&lt;T&gt;, return boolean</span>
+list.<span class="fn">stream</span>().<span class="fn">anyMatch</span>(x <span class="op">-></span> x <span class="op">></span> <span class="num">10</span>)     <span class="cm">// true if ANY element matches</span>
+list.<span class="fn">stream</span>().<span class="fn">allMatch</span>(x <span class="op">-></span> x <span class="op">></span> <span class="num">0</span>)      <span class="cm">// true if ALL match</span>
+list.<span class="fn">stream</span>().<span class="fn">noneMatch</span>(x <span class="op">-></span> x <span class="op"><</span> <span class="num">0</span>)    <span class="cm">// true if NONE match</span>
+
+<span class="cm">// Both return Optional&lt;T&gt;</span>
+list.<span class="fn">stream</span>().<span class="fn">findFirst</span>()   <span class="cm">// first element in encounter order</span>
+list.<span class="fn">stream</span>().<span class="fn">findAny</span>()     <span class="cm">// any element (useful in parallel streams)</span>
+
+<span class="cm">// Pattern: find first matching element</span>
+<span class="ty">Optional</span>&lt;<span class="ty">String</span>&gt; found <span class="op">=</span> list.<span class="fn">stream</span>()
+    .<span class="fn">filter</span>(s <span class="op">-></span> s.<span class="fn">startsWith</span>(<span class="str">"A"</span>))
+    .<span class="fn">findFirst</span>();
+<span class="ty">String</span> val <span class="op">=</span> found.<span class="fn">orElse</span>(<span class="str">"default"</span>);
+<span class="ty">String</span> val <span class="op">=</span> found.<span class="fn">orElseThrow</span>();</pre>
+
+  <div class="alert alert-tip"><span class="alert-icon">✅</span><div><b>Short-circuit:</b> <code>anyMatch</code>, <code>allMatch</code>, <code>noneMatch</code>, <code>findFirst</code>, <code>findAny</code>, and <code>limit</code> are all short-circuiting. They stop processing as soon as the answer is known.</div></div>
+
+  <!-- ──────────────── COUNT / STATS ──────────────── -->
+  <h2 id="count-stats">count / min / max / sum / average / summaryStatistics <span class="tag pill-orange">terminal</span></h2>
+  <pre><span class="cm">// On Stream&lt;T&gt;</span>
+<span class="kw">long</span> count <span class="op">=</span> list.<span class="fn">stream</span>().<span class="fn">filter</span>(x <span class="op">-></span> x <span class="op">></span> <span class="num">0</span>).<span class="fn">count</span>();
+<span class="ty">Optional</span>&lt;<span class="ty">Integer</span>&gt; min <span class="op">=</span> list.<span class="fn">stream</span>().<span class="fn">min</span>(<span class="ty">Comparator</span>.<span class="fn">naturalOrder</span>());
+<span class="ty">Optional</span>&lt;<span class="ty">Integer</span>&gt; max <span class="op">=</span> list.<span class="fn">stream</span>().<span class="fn">max</span>(<span class="ty">Comparator</span>.<span class="fn">naturalOrder</span>());
+
+<span class="cm">// On IntStream/LongStream/DoubleStream (preferred for numbers)</span>
+<span class="kw">int</span> sum    <span class="op">=</span> <span class="ty">IntStream</span>.<span class="fn">of</span>(<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>).<span class="fn">sum</span>();           <span class="cm">// → int</span>
+<span class="ty">OptionalDouble</span> avg <span class="op">=</span> <span class="ty">IntStream</span>.<span class="fn">of</span>(<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>).<span class="fn">average</span>(); <span class="cm">// → OptionalDouble</span>
+<span class="ty">OptionalInt</span> min  <span class="op">=</span> <span class="ty">IntStream</span>.<span class="fn">of</span>(<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>).<span class="fn">min</span>();
+<span class="ty">OptionalInt</span> max  <span class="op">=</span> <span class="ty">IntStream</span>.<span class="fn">of</span>(<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>).<span class="fn">max</span>();
+
+<span class="cm">// summaryStatistics — get count+sum+min+max+avg in ONE pass</span>
+<span class="ty">IntSummaryStatistics</span> stats <span class="op">=</span> list.<span class="fn">stream</span>()
+    .<span class="fn">mapToInt</span>(<span class="ty">Integer</span>::<span class="fn">intValue</span>)
+    .<span class="fn">summaryStatistics</span>();
+stats.<span class="fn">getCount</span>(); stats.<span class="fn">getSum</span>(); stats.<span class="fn">getMin</span>(); stats.<span class="fn">getMax</span>(); stats.<span class="fn">getAverage</span>();</pre>
+
+  <!-- ──────────────── COLLECTORS: TO COLLECTIONS ──────────────── -->
+  <h2 id="to-collections">Collectors — toList / toSet / toMap <span class="tag pill-pink">collectors</span></h2>
+
+  <h3>toList / toUnmodifiableList / toSet</h3>
+  <pre><span class="cm">// Standard (mutable list)</span>
+<span class="ty">List</span>&lt;<span class="ty">Integer</span>&gt; evens <span class="op">=</span> list.<span class="fn">stream</span>()
+    .<span class="fn">filter</span>(x <span class="op">-></span> x <span class="op">%</span> <span class="num">2</span> <span class="op">==</span> <span class="num">0</span>)
+    .<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">toList</span>());
+
+<span class="cm">// Immutable (Java 10+)</span>
+<span class="ty">List</span>&lt;<span class="ty">Integer</span>&gt; immutable <span class="op">=</span> list.<span class="fn">stream</span>()
+    .<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">toUnmodifiableList</span>());
+
+<span class="cm">// Java 16+ — cleanest!</span>
+<span class="ty">List</span>&lt;<span class="ty">Integer</span>&gt; result <span class="op">=</span> list.<span class="fn">stream</span>().<span class="fn">toList</span>();  <span class="cm">// immutable</span>
+
+<span class="cm">// toSet — removes duplicates automatically</span>
+<span class="ty">Set</span>&lt;<span class="ty">String</span>&gt; unique <span class="op">=</span> list.<span class="fn">stream</span>().<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">toSet</span>());
+
+<span class="cm">// toCollection — specify exact collection type</span>
+<span class="ty">LinkedList</span>&lt;<span class="ty">String</span>&gt; ll <span class="op">=</span> list.<span class="fn">stream</span>().<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">toCollection</span>(<span class="ty">LinkedList</span>::<span class="kw">new</span>));
+<span class="ty">TreeSet</span>&lt;<span class="ty">Integer</span>&gt; sorted <span class="op">=</span> list.<span class="fn">stream</span>().<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">toCollection</span>(<span class="ty">TreeSet</span>::<span class="kw">new</span>));</pre>
+
+  <h3>toMap — critical, many configurations</h3>
+  <pre><span class="cm">// Basic: toMap(keyMapper, valueMapper)</span>
+<span class="ty">Map</span>&lt;<span class="ty">String</span>, <span class="ty">Integer</span>&gt; nameToAge <span class="op">=</span> people.<span class="fn">stream</span>()
+    .<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">toMap</span>(
+        <span class="ty">Person</span>::<span class="fn">getName</span>,    <span class="cm">// key</span>
+        <span class="ty">Person</span>::<span class="fn">getAge</span>     <span class="cm">// value</span>
+    ));
+
+<span class="cm">// identity value</span>
+<span class="ty">Map</span>&lt;<span class="ty">Integer</span>, <span class="ty">String</span>&gt; idxMap <span class="op">=</span> list.<span class="fn">stream</span>()
+    .<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">toMap</span>(s <span class="op">-></span> list.<span class="fn">indexOf</span>(s), s <span class="op">-></span> s));
+
+<span class="cm">// With merge function (handles DUPLICATE KEYS)</span>
+<span class="ty">Map</span>&lt;<span class="ty">String</span>, <span class="ty">Integer</span>&gt; freq <span class="op">=</span> words.<span class="fn">stream</span>()
+    .<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">toMap</span>(
+        w <span class="op">-></span> w,             <span class="cm">// key</span>
+        w <span class="op">-></span> <span class="num">1</span>,             <span class="cm">// value</span>
+        <span class="ty">Integer</span>::<span class="fn">sum</span>       <span class="cm">// merge: combine duplicate key values</span>
+    ));
+
+<span class="cm">// With merge function + map factory (control map type)</span>
+<span class="ty">Map</span>&lt;<span class="ty">String</span>, <span class="ty">Integer</span>&gt; linked <span class="op">=</span> words.<span class="fn">stream</span>()
+    .<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">toMap</span>(
+        w <span class="op">-></span> w, w <span class="op">-></span> <span class="num">1</span>, <span class="ty">Integer</span>::<span class="fn">sum</span>,
+        <span class="ty">LinkedHashMap</span>::<span class="kw">new</span>    <span class="cm">// preserves insertion order</span>
+    ));
+
+<span class="cm">// Frequency map (simpler with groupingBy+counting)</span>
+<span class="ty">Map</span>&lt;<span class="ty">String</span>, <span class="ty">Long</span>&gt; freq <span class="op">=</span> words.<span class="fn">stream</span>()
+    .<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">groupingBy</span>(w <span class="op">-></span> w, <span class="ty">Collectors</span>.<span class="fn">counting</span>()));</pre>
+
+  <div class="alert alert-err"><span class="alert-icon">🚨</span><div><b>Duplicate key = exception!</b> <code>toMap</code> throws <code>IllegalStateException</code> on duplicate keys without a merge function. Always add the 3rd argument if duplicates are possible.</div></div>
+
+  <!-- ──────────────── GROUPING ──────────────── -->
+  <h2 id="grouping">groupingBy <span class="tag pill-pink">collectors</span></h2>
+  <pre><span class="cm">// Signature: groupingBy(classifier) → Map&lt;K, List&lt;T&gt;&gt;</span>
+<span class="cm">// Signature: groupingBy(classifier, downstream) → Map&lt;K, D&gt;</span>
+
+<span class="cm">// Basic grouping</span>
+<span class="ty">Map</span>&lt;<span class="ty">Integer</span>, <span class="ty">List</span>&lt;<span class="ty">String</span>&gt;&gt; byLength <span class="op">=</span> words.<span class="fn">stream</span>()
+    .<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">groupingBy</span>(<span class="ty">String</span>::<span class="fn">length</span>));
+<span class="cm">// {"hello"->5, "hi"->2}  →  {5:["hello"], 2:["hi"]}</span>
+
+<span class="cm">// Group + count (freq map)</span>
+<span class="ty">Map</span>&lt;<span class="ty">Character</span>, <span class="ty">Long</span>&gt; charFreq <span class="op">=</span> <span class="str">"abracadabra"</span>.<span class="fn">chars</span>()
+    .<span class="fn">mapToObj</span>(c <span class="op">-></span> (<span class="kw">char</span>) c)
+    .<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">groupingBy</span>(c <span class="op">-></span> c, <span class="ty">Collectors</span>.<span class="fn">counting</span>()));
+
+<span class="cm">// Group + sum</span>
+<span class="ty">Map</span>&lt;<span class="ty">String</span>, <span class="ty">Integer</span>&gt; salaryByDept <span class="op">=</span> employees.<span class="fn">stream</span>()
+    .<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">groupingBy</span>(
+        <span class="ty">Employee</span>::<span class="fn">getDept</span>,
+        <span class="ty">Collectors</span>.<span class="fn">summingInt</span>(<span class="ty">Employee</span>::<span class="fn">getSalary</span>)
+    ));
+
+<span class="cm">// Group + collect to Set (dedup within group)</span>
+<span class="ty">Map</span>&lt;<span class="ty">Integer</span>, <span class="ty">Set</span>&lt;<span class="ty">String</span>&gt;&gt; byLen <span class="op">=</span> words.<span class="fn">stream</span>()
+    .<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">groupingBy</span>(
+        <span class="ty">String</span>::<span class="fn">length</span>,
+        <span class="ty">Collectors</span>.<span class="fn">toSet</span>()
+    ));
+
+<span class="cm">// Group + map values (mapping downstream)</span>
+<span class="ty">Map</span>&lt;<span class="ty">Integer</span>, <span class="ty">List</span>&lt;<span class="ty">String</span>&gt;&gt; upperByLen <span class="op">=</span> words.<span class="fn">stream</span>()
+    .<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">groupingBy</span>(
+        <span class="ty">String</span>::<span class="fn">length</span>,
+        <span class="ty">Collectors</span>.<span class="fn">mapping</span>(<span class="ty">String</span>::<span class="fn">toUpperCase</span>, <span class="ty">Collectors</span>.<span class="fn">toList</span>())
+    ));
+
+<span class="cm">// Group + join strings</span>
+<span class="ty">Map</span>&lt;<span class="ty">Integer</span>, <span class="ty">String</span>&gt; joinedByLen <span class="op">=</span> words.<span class="fn">stream</span>()
+    .<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">groupingBy</span>(
+        <span class="ty">String</span>::<span class="fn">length</span>,
+        <span class="ty">Collectors</span>.<span class="fn">joining</span>(<span class="str">", "</span>)
+    ));
+
+<span class="cm">// Nested grouping (group within group)</span>
+<span class="ty">Map</span>&lt;<span class="ty">String</span>, <span class="ty">Map</span>&lt;<span class="ty">String</span>, <span class="ty">List</span>&lt;<span class="ty">Person</span>&gt;&gt;&gt; byDeptThenCity <span class="op">=</span> people.<span class="fn">stream</span>()
+    .<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">groupingBy</span>(
+        <span class="ty">Person</span>::<span class="fn">getDept</span>,
+        <span class="ty">Collectors</span>.<span class="fn">groupingBy</span>(<span class="ty">Person</span>::<span class="fn">getCity</span>)
+    ));</pre>
+
+  <!-- ──────────────── PARTITIONING ──────────────── -->
+  <h2 id="partitioning">partitioningBy <span class="tag pill-pink">collectors</span></h2>
+  <pre><span class="cm">// Like groupingBy but key is always boolean → Map&lt;Boolean, List&lt;T&gt;&gt;</span>
+<span class="ty">Map</span>&lt;<span class="ty">Boolean</span>, <span class="ty">List</span>&lt;<span class="ty">Integer</span>&gt;&gt; evenOdd <span class="op">=</span> list.<span class="fn">stream</span>()
+    .<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">partitioningBy</span>(x <span class="op">-></span> x <span class="op">%</span> <span class="num">2</span> <span class="op">==</span> <span class="num">0</span>));
+<span class="ty">List</span>&lt;<span class="ty">Integer</span>&gt; evens <span class="op">=</span> evenOdd.<span class="fn">get</span>(<span class="kw">true</span>);
+<span class="ty">List</span>&lt;<span class="ty">Integer</span>&gt; odds  <span class="op">=</span> evenOdd.<span class="fn">get</span>(<span class="kw">false</span>);
+
+<span class="cm">// With downstream collector</span>
+<span class="ty">Map</span>&lt;<span class="ty">Boolean</span>, <span class="ty">Long</span>&gt; countEvenOdd <span class="op">=</span> list.<span class="fn">stream</span>()
+    .<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">partitioningBy</span>(x <span class="op">-></span> x <span class="op">%</span> <span class="num">2</span> <span class="op">==</span> <span class="num">0</span>, <span class="ty">Collectors</span>.<span class="fn">counting</span>()));</pre>
+
+  <!-- ──────────────── JOINING / COUNTING ──────────────── -->
+  <h2 id="joining">joining / counting / summarizing <span class="tag pill-pink">collectors</span></h2>
+  <pre><span class="cm">// joining strings</span>
+<span class="ty">String</span> joined  <span class="op">=</span> words.<span class="fn">stream</span>().<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">joining</span>());          <span class="cm">// "abcde"</span>
+<span class="ty">String</span> csv     <span class="op">=</span> words.<span class="fn">stream</span>().<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">joining</span>(<span class="str">","</span>));        <span class="cm">// "a,b,c"</span>
+<span class="ty">String</span> wrapped <span class="op">=</span> words.<span class="fn">stream</span>().<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">joining</span>(<span class="str">","</span>,<span class="str">"["</span>,<span class="str">"]"</span>)); <span class="cm">// "[a,b,c]"</span>
+
+<span class="cm">// counting</span>
+<span class="ty">Map</span>&lt;<span class="ty">String</span>, <span class="ty">Long</span>&gt; freq <span class="op">=</span> words.<span class="fn">stream</span>()
+    .<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">groupingBy</span>(w <span class="op">-></span> w, <span class="ty">Collectors</span>.<span class="fn">counting</span>()));
+
+<span class="cm">// summarizingInt/Long/Double</span>
+<span class="ty">IntSummaryStatistics</span> stats <span class="op">=</span> list.<span class="fn">stream</span>()
+    .<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">summarizingInt</span>(<span class="ty">Integer</span>::<span class="fn">intValue</span>));
+
+<span class="cm">// averagingInt / summingInt</span>
+<span class="kw">double</span> avg <span class="op">=</span> list.<span class="fn">stream</span>().<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">averagingInt</span>(<span class="ty">Integer</span>::<span class="fn">intValue</span>));
+<span class="kw">int</span>    sum <span class="op">=</span> list.<span class="fn">stream</span>().<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">summingInt</span>(<span class="ty">Integer</span>::<span class="fn">intValue</span>));
+
+<span class="cm">// minBy / maxBy (return Optional&lt;T&gt;)</span>
+<span class="ty">Optional</span>&lt;<span class="ty">String</span>&gt; shortest <span class="op">=</span> words.<span class="fn">stream</span>()
+    .<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">minBy</span>(<span class="ty">Comparator</span>.<span class="fn">comparingInt</span>(<span class="ty">String</span>::<span class="fn">length</span>)));
+<span class="ty">Optional</span>&lt;<span class="ty">String</span>&gt; longest  <span class="op">=</span> words.<span class="fn">stream</span>()
+    .<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">maxBy</span>(<span class="ty">Comparator</span>.<span class="fn">comparingInt</span>(<span class="ty">String</span>::<span class="fn">length</span>)));</pre>
+
+  <!-- ──────────────── LIST PATTERNS ──────────────── -->
+  <h2 id="list-ops">List Patterns for LeetCode <span class="tag pill-green">collections</span></h2>
+  <pre><span class="cm">// ── CREATION ──</span>
+<span class="ty">List</span>&lt;<span class="ty">Integer</span>&gt; list <span class="op">=</span> <span class="kw">new</span> <span class="ty">ArrayList</span>&lt;&gt;(<span class="ty">Arrays</span>.<span class="fn">asList</span>(<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>));
+<span class="ty">List</span>&lt;<span class="ty">Integer</span>&gt; list <span class="op">=</span> <span class="ty">IntStream</span>.<span class="fn">rangeClosed</span>(<span class="num">1</span>, <span class="num">5</span>).<span class="fn">boxed</span>().<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">toList</span>());
+
+<span class="cm">// ── COMMON TRANSFORMS ──</span>
+<span class="cm">// Double every element</span>
+list.<span class="fn">stream</span>().<span class="fn">map</span>(x <span class="op">-></span> x * <span class="num">2</span>).<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">toList</span>());
+
+<span class="cm">// Remove duplicates (preserving order)</span>
+list.<span class="fn">stream</span>().<span class="fn">distinct</span>().<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">toList</span>());
+
+<span class="cm">// Sort descending</span>
+list.<span class="fn">stream</span>().<span class="fn">sorted</span>(<span class="ty">Comparator</span>.<span class="fn">reverseOrder</span>()).<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">toList</span>());
+
+<span class="cm">// Get top-k elements</span>
+list.<span class="fn">stream</span>().<span class="fn">sorted</span>(<span class="ty">Comparator</span>.<span class="fn">reverseOrder</span>()).<span class="fn">limit</span>(<span class="num">3</span>).<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">toList</span>());
+
+<span class="cm">// Sum of all elements</span>
+list.<span class="fn">stream</span>().<span class="fn">mapToInt</span>(<span class="ty">Integer</span>::<span class="fn">intValue</span>).<span class="fn">sum</span>();
+
+<span class="cm">// Max element (returns Optional)</span>
+list.<span class="fn">stream</span>().<span class="fn">max</span>(<span class="ty">Comparator</span>.<span class="fn">naturalOrder</span>()).<span class="fn">orElse</span>(-<span class="num">1</span>);
+<span class="cm">// OR on IntStream</span>
+list.<span class="fn">stream</span>().<span class="fn">mapToInt</span>(<span class="ty">Integer</span>::<span class="fn">intValue</span>).<span class="fn">max</span>().<span class="fn">getAsInt</span>();
+
+<span class="cm">// List of ints → int[] array</span>
+<span class="kw">int</span>[] arr <span class="op">=</span> list.<span class="fn">stream</span>().<span class="fn">mapToInt</span>(<span class="ty">Integer</span>::<span class="fn">intValue</span>).<span class="fn">toArray</span>();
+
+<span class="cm">// int[] → List&lt;Integer&gt;</span>
+<span class="ty">List</span>&lt;<span class="ty">Integer</span>&gt; lst <span class="op">=</span> <span class="ty">Arrays</span>.<span class="fn">stream</span>(arr).<span class="fn">boxed</span>().<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">toList</span>());
+
+<span class="cm">// List&lt;String&gt; → int[] of lengths</span>
+<span class="kw">int</span>[] lengths <span class="op">=</span> words.<span class="fn">stream</span>().<span class="fn">mapToInt</span>(<span class="ty">String</span>::<span class="fn">length</span>).<span class="fn">toArray</span>();
+
+<span class="cm">// Check if list is sorted</span>
+<span class="kw">boolean</span> sorted <span class="op">=</span> <span class="ty">IntStream</span>.<span class="fn">range</span>(<span class="num">0</span>, list.<span class="fn">size</span>()-<span class="num">1</span>)
+    .<span class="fn">allMatch</span>(i <span class="op">-></span> list.<span class="fn">get</span>(i) <span class="op"><=</span> list.<span class="fn">get</span>(i+<span class="num">1</span>));
+
+<span class="cm">// Index-based stream (0..n-1)</span>
+<span class="ty">IntStream</span>.<span class="fn">range</span>(<span class="num">0</span>, list.<span class="fn">size</span>())
+    .<span class="fn">forEach</span>(i <span class="op">-></span> <span class="ty">System</span>.out.<span class="fn">println</span>(i <span class="op">+</span> <span class="str">"="</span> <span class="op">+</span> list.<span class="fn">get</span>(i)));</pre>
+
+  <!-- ──────────────── MAP PATTERNS ──────────────── -->
+  <h2 id="map-ops">Map Patterns for LeetCode <span class="tag pill-green">collections</span></h2>
+  <pre><span class="cm">// ── STREAM FROM MAP ──</span>
+map.<span class="fn">entrySet</span>().<span class="fn">stream</span>()   <span class="cm">// Stream&lt;Map.Entry&lt;K,V&gt;&gt;</span>
+map.<span class="fn">keySet</span>().<span class="fn">stream</span>()     <span class="cm">// Stream&lt;K&gt;</span>
+map.<span class="fn">values</span>().<span class="fn">stream</span>()     <span class="cm">// Stream&lt;V&gt;</span>
+
+<span class="cm">// ── FILTER MAP ENTRIES ──</span>
+<span class="ty">Map</span>&lt;<span class="ty">String</span>, <span class="ty">Integer</span>&gt; filtered <span class="op">=</span> map.<span class="fn">entrySet</span>().<span class="fn">stream</span>()
+    .<span class="fn">filter</span>(e <span class="op">-></span> e.<span class="fn">getValue</span>() <span class="op">></span> <span class="num">5</span>)
+    .<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">toMap</span>(<span class="ty">Map.Entry</span>::<span class="fn">getKey</span>, <span class="ty">Map.Entry</span>::<span class="fn">getValue</span>));
+
+<span class="cm">// ── MAX/MIN ENTRY ──</span>
+<span class="ty">Map.Entry</span>&lt;<span class="ty">String</span>, <span class="ty">Integer</span>&gt; maxEntry <span class="op">=</span> map.<span class="fn">entrySet</span>().<span class="fn">stream</span>()
+    .<span class="fn">max</span>(<span class="ty">Map.Entry</span>.<span class="fn">comparingByValue</span>())
+    .<span class="fn">orElseThrow</span>();
+
+<span class="ty">String</span> keyWithMaxVal <span class="op">=</span> map.<span class="fn">entrySet</span>().<span class="fn">stream</span>()
+    .<span class="fn">max</span>(<span class="ty">Map.Entry</span>.<span class="fn">comparingByValue</span>())
+    .<span class="fn">map</span>(<span class="ty">Map.Entry</span>::<span class="fn">getKey</span>)
+    .<span class="fn">orElse</span>(<span class="kw">null</span>);
+
+<span class="cm">// ── SORT MAP BY VALUE ──</span>
+<span class="ty">List</span>&lt;<span class="ty">Map.Entry</span>&lt;<span class="ty">String</span>, <span class="ty">Integer</span>&gt;&gt; sorted <span class="op">=</span> map.<span class="fn">entrySet</span>().<span class="fn">stream</span>()
+    .<span class="fn">sorted</span>(<span class="ty">Map.Entry</span>.<span class="fn">comparingByValue</span>(<span class="ty">Comparator</span>.<span class="fn">reverseOrder</span>()))
+    .<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">toList</span>());
+
+<span class="cm">// ── SORT MAP BY KEY ──</span>
+<span class="ty">Map</span>&lt;<span class="ty">String</span>, <span class="ty">Integer</span>&gt; sortedMap <span class="op">=</span> map.<span class="fn">entrySet</span>().<span class="fn">stream</span>()
+    .<span class="fn">sorted</span>(<span class="ty">Map.Entry</span>.<span class="fn">comparingByKey</span>())
+    .<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">toMap</span>(
+        <span class="ty">Map.Entry</span>::<span class="fn">getKey</span>, <span class="ty">Map.Entry</span>::<span class="fn">getValue</span>,
+        (e1, e2) <span class="op">-></span> e1, <span class="ty">LinkedHashMap</span>::<span class="kw">new</span>   <span class="cm">// preserve order with LinkedHashMap!</span>
+    ));
+
+<span class="cm">// ── TOP-K KEYS BY VALUE ──  (very common in LC!)</span>
+<span class="ty">List</span>&lt;<span class="ty">String</span>&gt; topK <span class="op">=</span> map.<span class="fn">entrySet</span>().<span class="fn">stream</span>()
+    .<span class="fn">sorted</span>(<span class="ty">Map.Entry</span>.&lt;<span class="ty">String</span>,<span class="ty">Integer</span>&gt;<span class="fn">comparingByValue</span>().<span class="fn">reversed</span>())
+    .<span class="fn">limit</span>(k)
+    .<span class="fn">map</span>(<span class="ty">Map.Entry</span>::<span class="fn">getKey</span>)
+    .<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">toList</span>());
+
+<span class="cm">// ── SUM ALL VALUES ──</span>
+<span class="kw">int</span> total <span class="op">=</span> map.<span class="fn">values</span>().<span class="fn">stream</span>().<span class="fn">mapToInt</span>(<span class="ty">Integer</span>::<span class="fn">intValue</span>).<span class="fn">sum</span>();
+
+<span class="cm">// ── INVERT MAP ── (value → key, assumes unique values)</span>
+<span class="ty">Map</span>&lt;<span class="ty">Integer</span>, <span class="ty">String</span>&gt; inverted <span class="op">=</span> map.<span class="fn">entrySet</span>().<span class="fn">stream</span>()
+    .<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">toMap</span>(<span class="ty">Map.Entry</span>::<span class="fn">getValue</span>, <span class="ty">Map.Entry</span>::<span class="fn">getKey</span>));
+
+<span class="cm">// ── CHECK IF ANY VALUE SATISFIES CONDITION ──</span>
+<span class="kw">boolean</span> hasNeg <span class="op">=</span> map.<span class="fn">values</span>().<span class="fn">stream</span>().<span class="fn">anyMatch</span>(v <span class="op">-></span> v <span class="op"><</span> <span class="num">0</span>);</pre>
+
+  <!-- ──────────────── SET PATTERNS ──────────────── -->
+  <h2 id="set-ops">Set Patterns for LeetCode <span class="tag pill-green">collections</span></h2>
+  <pre><span class="cm">// ── CREATION FROM STREAM ──</span>
+<span class="ty">Set</span>&lt;<span class="ty">Integer</span>&gt; set <span class="op">=</span> list.<span class="fn">stream</span>().<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">toSet</span>());
+
+<span class="cm">// Specific set type</span>
+<span class="ty">TreeSet</span>&lt;<span class="ty">Integer</span>&gt; sorted <span class="op">=</span> list.<span class="fn">stream</span>()
+    .<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">toCollection</span>(<span class="ty">TreeSet</span>::<span class="kw">new</span>));
+
+<span class="ty">LinkedHashSet</span>&lt;<span class="ty">Integer</span>&gt; ordered <span class="op">=</span> list.<span class="fn">stream</span>()
+    .<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">toCollection</span>(<span class="ty">LinkedHashSet</span>::<span class="kw">new</span>));
+
+<span class="cm">// ── INTERSECTION ──</span>
+<span class="ty">Set</span>&lt;<span class="ty">Integer</span>&gt; a <span class="op">=</span> <span class="kw">new</span> <span class="ty">HashSet</span>&lt;&gt;(<span class="ty">List</span>.<span class="fn">of</span>(<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>));
+<span class="ty">Set</span>&lt;<span class="ty">Integer</span>&gt; b <span class="op">=</span> <span class="kw">new</span> <span class="ty">HashSet</span>&lt;&gt;(<span class="ty">List</span>.<span class="fn">of</span>(<span class="num">2</span>,<span class="num">3</span>,<span class="num">4</span>));
+<span class="ty">Set</span>&lt;<span class="ty">Integer</span>&gt; inter <span class="op">=</span> a.<span class="fn">stream</span>().<span class="fn">filter</span>(b::<span class="fn">contains</span>).<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">toSet</span>());
+
+<span class="cm">// ── UNION ──</span>
+<span class="ty">Set</span>&lt;<span class="ty">Integer</span>&gt; union <span class="op">=</span> <span class="ty">Stream</span>.<span class="fn">concat</span>(a.<span class="fn">stream</span>(), b.<span class="fn">stream</span>()).<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">toSet</span>());
+
+<span class="cm">// ── DIFFERENCE (A - B) ──</span>
+<span class="ty">Set</span>&lt;<span class="ty">Integer</span>&gt; diff <span class="op">=</span> a.<span class="fn">stream</span>().<span class="fn">filter</span>(x <span class="op">-></span> !b.<span class="fn">contains</span>(x)).<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">toSet</span>());
+
+<span class="cm">// ── SET → SORTED LIST ──</span>
+<span class="ty">List</span>&lt;<span class="ty">Integer</span>&gt; sortedList <span class="op">=</span> set.<span class="fn">stream</span>().<span class="fn">sorted</span>().<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">toList</span>());</pre>
+
+  <!-- ──────────────── ARRAY PATTERNS ──────────────── -->
+  <h2 id="array-ops">Array Patterns for LeetCode <span class="tag pill-green">collections</span></h2>
+  <pre><span class="cm">// ── int[] → * ──</span>
+<span class="ty">IntStream</span> s <span class="op">=</span> <span class="ty">Arrays</span>.<span class="fn">stream</span>(arr);
+<span class="ty">List</span>&lt;<span class="ty">Integer</span>&gt; list <span class="op">=</span> <span class="ty">Arrays</span>.<span class="fn">stream</span>(arr).<span class="fn">boxed</span>().<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">toList</span>());
+<span class="ty">Set</span>&lt;<span class="ty">Integer</span>&gt; set <span class="op">=</span> <span class="ty">Arrays</span>.<span class="fn">stream</span>(arr).<span class="fn">boxed</span>().<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">toSet</span>());
+<span class="kw">int</span> sum <span class="op">=</span> <span class="ty">Arrays</span>.<span class="fn">stream</span>(arr).<span class="fn">sum</span>();
+<span class="kw">int</span> max <span class="op">=</span> <span class="ty">Arrays</span>.<span class="fn">stream</span>(arr).<span class="fn">max</span>().<span class="fn">getAsInt</span>();
+<span class="kw">int</span> min <span class="op">=</span> <span class="ty">Arrays</span>.<span class="fn">stream</span>(arr).<span class="fn">min</span>().<span class="fn">getAsInt</span>();
+<span class="kw">long</span> cnt <span class="op">=</span> <span class="ty">Arrays</span>.<span class="fn">stream</span>(arr).<span class="fn">filter</span>(x <span class="op">-></span> x <span class="op">></span> <span class="num">0</span>).<span class="fn">count</span>();
+<span class="kw">int</span>[] sorted <span class="op">=</span> <span class="ty">Arrays</span>.<span class="fn">stream</span>(arr).<span class="fn">sorted</span>().<span class="fn">toArray</span>();
+<span class="kw">int</span>[] doubled <span class="op">=</span> <span class="ty">Arrays</span>.<span class="fn">stream</span>(arr).<span class="fn">map</span>(x <span class="op">-></span> x * <span class="num">2</span>).<span class="fn">toArray</span>();
+
+<span class="cm">// ── String[] → * ──</span>
+<span class="ty">Stream</span>&lt;<span class="ty">String</span>&gt; s <span class="op">=</span> <span class="ty">Arrays</span>.<span class="fn">stream</span>(strArr);
+<span class="ty">List</span>&lt;<span class="ty">String</span>&gt; list <span class="op">=</span> <span class="ty">Arrays</span>.<span class="fn">stream</span>(strArr).<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">toList</span>());
+<span class="kw">boolean</span> anyA <span class="op">=</span> <span class="ty">Arrays</span>.<span class="fn">stream</span>(strArr).<span class="fn">anyMatch</span>(s <span class="op">-></span> s.<span class="fn">startsWith</span>(<span class="str">"A"</span>));
+<span class="ty">String</span> joined <span class="op">=</span> <span class="ty">Arrays</span>.<span class="fn">stream</span>(strArr).<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">joining</span>(<span class="str">" "</span>));
+<span class="kw">long</span> unique <span class="op">=</span> <span class="ty">Arrays</span>.<span class="fn">stream</span>(strArr).<span class="fn">distinct</span>().<span class="fn">count</span>();
+
+<span class="cm">// ── 2D int[][] ──</span>
+<span class="kw">int</span> flatSum <span class="op">=</span> <span class="ty">Arrays</span>.<span class="fn">stream</span>(matrix)
+    .<span class="fn">flatMapToInt</span>(<span class="ty">Arrays</span>::<span class="fn">stream</span>)
+    .<span class="fn">sum</span>();
+
+<span class="kw">int</span>[] rowSums <span class="op">=</span> <span class="ty">Arrays</span>.<span class="fn">stream</span>(matrix)
+    .<span class="fn">mapToInt</span>(<span class="ty">Arrays</span>::<span class="fn">stream</span>..<span class="fn">sum</span>)  <span class="cm">// won't compile — use lambda</span>
+    .<span class="fn">toArray</span>();
+<span class="cm">// Correct:</span>
+<span class="kw">int</span>[] rowSums <span class="op">=</span> <span class="ty">Arrays</span>.<span class="fn">stream</span>(matrix)
+    .<span class="fn">mapToInt</span>(row <span class="op">-></span> <span class="ty">Arrays</span>.<span class="fn">stream</span>(row).<span class="fn">sum</span>())
+    .<span class="fn">toArray</span>();</pre>
+
+  <!-- ──────────────── CHEAT SHEET ──────────────── -->
+  <h2 id="cheatsheet">⚡ Quick Reference Cheat Sheet <span class="tag pill-yellow">reference</span></h2>
+
+  <h3>Intermediate Operations</h3>
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>Method</th><th>Signature</th><th>Returns</th><th>Use Case</th></tr></thead>
+    <tbody>
+      <tr><td><code>filter</code></td><td><code>Predicate&lt;T&gt;</code></td><td><code>Stream&lt;T&gt;</code></td><td>Keep elements matching condition</td></tr>
+      <tr><td><code>map</code></td><td><code>Function&lt;T,R&gt;</code></td><td><code>Stream&lt;R&gt;</code></td><td>Transform each element</td></tr>
+      <tr><td><code>mapToInt</code></td><td><code>ToIntFunction&lt;T&gt;</code></td><td><code>IntStream</code></td><td>Avoid boxing for numbers</td></tr>
+      <tr><td><code>flatMap</code></td><td><code>Function&lt;T,Stream&lt;R&gt;&gt;</code></td><td><code>Stream&lt;R&gt;</code></td><td>Flatten nested collections</td></tr>
+      <tr><td><code>flatMapToInt</code></td><td><code>Function&lt;T,IntStream&gt;</code></td><td><code>IntStream</code></td><td>Flatten to primitive stream</td></tr>
+      <tr><td><code>distinct</code></td><td>—</td><td><code>Stream&lt;T&gt;</code></td><td>Remove duplicates</td></tr>
+      <tr><td><code>sorted</code></td><td><code>Comparator&lt;T&gt;?</code></td><td><code>Stream&lt;T&gt;</code></td><td>Sort elements</td></tr>
+      <tr><td><code>limit</code></td><td><code>long</code></td><td><code>Stream&lt;T&gt;</code></td><td>Take first n elements</td></tr>
+      <tr><td><code>skip</code></td><td><code>long</code></td><td><code>Stream&lt;T&gt;</code></td><td>Skip first n elements</td></tr>
+      <tr><td><code>peek</code></td><td><code>Consumer&lt;T&gt;</code></td><td><code>Stream&lt;T&gt;</code></td><td>Debug-only side effects</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Terminal Operations</h3>
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>Method</th><th>Returns</th><th>Note</th></tr></thead>
+    <tbody>
+      <tr><td><code>collect(Collector)</code></td><td><code>R</code></td><td>Most powerful terminal op</td></tr>
+      <tr><td><code>forEach(Consumer)</code></td><td><code>void</code></td><td>Side effects; no result</td></tr>
+      <tr><td><code>count()</code></td><td><code>long</code></td><td>Number of elements</td></tr>
+      <tr><td><code>reduce(id, BinaryOp)</code></td><td><code>T</code></td><td>Fold with identity</td></tr>
+      <tr><td><code>reduce(BinaryOp)</code></td><td><code>Optional&lt;T&gt;</code></td><td>Fold without identity</td></tr>
+      <tr><td><code>min(Comparator)</code></td><td><code>Optional&lt;T&gt;</code></td><td>Minimum element</td></tr>
+      <tr><td><code>max(Comparator)</code></td><td><code>Optional&lt;T&gt;</code></td><td>Maximum element</td></tr>
+      <tr><td><code>findFirst()</code></td><td><code>Optional&lt;T&gt;</code></td><td>First in encounter order</td></tr>
+      <tr><td><code>findAny()</code></td><td><code>Optional&lt;T&gt;</code></td><td>Any element (parallel)</td></tr>
+      <tr><td><code>anyMatch(Predicate)</code></td><td><code>boolean</code></td><td>Short-circuits on true</td></tr>
+      <tr><td><code>allMatch(Predicate)</code></td><td><code>boolean</code></td><td>Short-circuits on false</td></tr>
+      <tr><td><code>noneMatch(Predicate)</code></td><td><code>boolean</code></td><td>Short-circuits on true</td></tr>
+      <tr><td><code>toArray()</code></td><td><code>Object[]</code></td><td>Use <code>IntStream.toArray()</code> for <code>int[]</code></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Collectors Reference</h3>
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>Collector</th><th>Returns</th><th>Common Use</th></tr></thead>
+    <tbody>
+      <tr><td><code>toList()</code></td><td><code>List&lt;T&gt;</code></td><td>Standard output</td></tr>
+      <tr><td><code>toSet()</code></td><td><code>Set&lt;T&gt;</code></td><td>Deduplicate</td></tr>
+      <tr><td><code>toMap(k,v)</code></td><td><code>Map&lt;K,V&gt;</code></td><td>Build map; throws on dup key</td></tr>
+      <tr><td><code>toMap(k,v,merge)</code></td><td><code>Map&lt;K,V&gt;</code></td><td>Safe when dup keys possible</td></tr>
+      <tr><td><code>toCollection(Supplier)</code></td><td><code>C&lt;T&gt;</code></td><td>TreeSet, LinkedList, etc.</td></tr>
+      <tr><td><code>groupingBy(fn)</code></td><td><code>Map&lt;K,List&lt;T&gt;&gt;</code></td><td>Group elements</td></tr>
+      <tr><td><code>groupingBy(fn,coll)</code></td><td><code>Map&lt;K,D&gt;</code></td><td>Group + downstream</td></tr>
+      <tr><td><code>partitioningBy(pred)</code></td><td><code>Map&lt;Bool,List&lt;T&gt;&gt;</code></td><td>Split true/false</td></tr>
+      <tr><td><code>counting()</code></td><td><code>Long</code></td><td>Frequency map downstream</td></tr>
+      <tr><td><code>joining()</code></td><td><code>String</code></td><td>Concat strings</td></tr>
+      <tr><td><code>joining(delim)</code></td><td><code>String</code></td><td>CSV-style</td></tr>
+      <tr><td><code>joining(d,pre,suf)</code></td><td><code>String</code></td><td>Wrapped output</td></tr>
+      <tr><td><code>summingInt(fn)</code></td><td><code>Integer</code></td><td>Sum int property</td></tr>
+      <tr><td><code>averagingInt(fn)</code></td><td><code>Double</code></td><td>Average</td></tr>
+      <tr><td><code>summarizingInt(fn)</code></td><td><code>IntSummaryStatistics</code></td><td>All stats at once</td></tr>
+      <tr><td><code>minBy(cmp)</code></td><td><code>Optional&lt;T&gt;</code></td><td>Min in group</td></tr>
+      <tr><td><code>maxBy(cmp)</code></td><td><code>Optional&lt;T&gt;</code></td><td>Max in group</td></tr>
+      <tr><td><code>mapping(fn,coll)</code></td><td><code>D</code></td><td>Transform then collect</td></tr>
+      <tr><td><code>toUnmodifiableList()</code></td><td><code>List&lt;T&gt;</code></td><td>Immutable result</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Collection → Stream Quick Map</h3>
+  <div class="cheat">
+    <div class="cheat-header">I have X. I want Y.</div>
+    <table>
+      <thead><tr><th>From</th><th>To</th><th>Code</th></tr></thead>
+      <tbody>
+        <tr><td><span class="pill pill-blue">int[]</span></td><td><span class="pill pill-green">IntStream</span></td><td><code>Arrays.stream(arr)</code></td></tr>
+        <tr><td><span class="pill pill-blue">int[]</span></td><td><span class="pill pill-green">List&lt;Integer&gt;</span></td><td><code>Arrays.stream(arr).boxed().collect(toList())</code></td></tr>
+        <tr><td><span class="pill pill-blue">int[]</span></td><td><span class="pill pill-green">Set&lt;Integer&gt;</span></td><td><code>Arrays.stream(arr).boxed().collect(toSet())</code></td></tr>
+        <tr><td><span class="pill pill-orange">List&lt;Integer&gt;</span></td><td><span class="pill pill-green">int[]</span></td><td><code>list.stream().mapToInt(Integer::intValue).toArray()</code></td></tr>
+        <tr><td><span class="pill pill-orange">List&lt;Integer&gt;</span></td><td><span class="pill pill-green">IntStream</span></td><td><code>list.stream().mapToInt(Integer::intValue)</code></td></tr>
+        <tr><td><span class="pill pill-orange">List&lt;T&gt;</span></td><td><span class="pill pill-green">Set&lt;T&gt;</span></td><td><code>new HashSet&lt;&gt;(list)</code> or <code>.collect(toSet())</code></td></tr>
+        <tr><td><span class="pill pill-orange">List&lt;T&gt;</span></td><td><span class="pill pill-green">Map&lt;T,Long&gt;</span> (freq)</td><td><code>.collect(groupingBy(e->e, counting()))</code></td></tr>
+        <tr><td><span class="pill pill-pink">Map&lt;K,V&gt;</span></td><td><span class="pill pill-green">Stream entries</span></td><td><code>map.entrySet().stream()</code></td></tr>
+        <tr><td><span class="pill pill-pink">Map&lt;K,V&gt;</span></td><td><span class="pill pill-green">Sorted list of entries</span></td><td><code>.sorted(Map.Entry.comparingByValue())</code></td></tr>
+        <tr><td><span class="pill pill-pink">Map&lt;K,V&gt;</span></td><td><span class="pill pill-green">Key with max value</span></td><td><code>.max(comparingByValue()).map(Entry::getKey)</code></td></tr>
+        <tr><td><span class="pill pill-yellow">String</span></td><td><span class="pill pill-green">IntStream of chars</span></td><td><code>"str".chars()</code></td></tr>
+        <tr><td><span class="pill pill-yellow">String</span></td><td><span class="pill pill-green">Stream&lt;Character&gt;</span></td><td><code>"str".chars().mapToObj(c->(char)c)</code></td></tr>
+        <tr><td><span class="pill pill-yellow">String[]</span></td><td><span class="pill pill-green">Stream&lt;String&gt;</span></td><td><code>Arrays.stream(arr)</code></td></tr>
+        <tr><td><span class="pill pill-blue">n</span></td><td><span class="pill pill-green">range 0..n-1</span></td><td><code>IntStream.range(0, n)</code></td></tr>
+        <tr><td><span class="pill pill-blue">n</span></td><td><span class="pill pill-green">range 1..n</span></td><td><code>IntStream.rangeClosed(1, n)</code></td></tr>
+        <tr><td><span class="pill pill-orange">List&lt;List&lt;T&gt;&gt;</span></td><td><span class="pill pill-green">List&lt;T&gt;</span></td><td><code>.stream().flatMap(Collection::stream).collect(toList())</code></td></tr>
+        <tr><td><span class="pill pill-blue">int[][]</span></td><td><span class="pill pill-green">IntStream</span></td><td><code>Arrays.stream(m).flatMapToInt(Arrays::stream)</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ──────────────── GOTCHAS ──────────────── -->
+  <h2 id="gotchas">⚠ Common Gotchas <span class="tag pill-pink">traps</span></h2>
+
+  <div class="grid grid-2">
+    <div class="card">
+      <div class="card-title" style="color:var(--accent4)">🚫 Stream reuse</div>
+      <pre style="margin:8px 0"><span class="ty">Stream</span>&lt;<span class="ty">Integer</span>&gt; s <span class="op">=</span> list.<span class="fn">stream</span>();
+s.<span class="fn">forEach</span>(...);
+s.<span class="fn">count</span>();  <span class="cm">// ❌ IllegalStateException!</span>
+<span class="cm">// Always re-create: list.stream().count()</span></pre>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--accent4)">🚫 toMap duplicate keys</div>
+      <pre style="margin:8px 0"><span class="cm">// ❌ throws if two elements same key</span>
+.<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">toMap</span>(fn, fn));
+<span class="cm">// ✅ always add merge function</span>
+.<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">toMap</span>(fn, fn, (a,b)<span class="op">-></span>a));</pre>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--accent4)">🚫 Optional.get() without check</div>
+      <pre style="margin:8px 0"><span class="cm">// ❌ NoSuchElementException if empty</span>
+list.<span class="fn">stream</span>().<span class="fn">findFirst</span>().<span class="fn">get</span>();
+<span class="cm">// ✅ always use orElse/orElseThrow</span>
+.<span class="fn">findFirst</span>().<span class="fn">orElse</span>(-<span class="num">1</span>)
+.<span class="fn">findFirst</span>().<span class="fn">orElseThrow</span>()</pre>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--accent4)">🚫 Sorting a LinkedHashMap</div>
+      <pre style="margin:8px 0"><span class="cm">// ❌ toMap() returns HashMap by default
+// → no order guaranteed</span>
+.<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">toMap</span>(k, v, (a,b)<span class="op">-></span>a));
+<span class="cm">// ✅ use LinkedHashMap factory</span>
+.<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">toMap</span>(k, v, (a,b)<span class="op">-></span>a,
+    <span class="ty">LinkedHashMap</span>::<span class="kw">new</span>));</pre>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--accent4)">🚫 int[] not List-compatible</div>
+      <pre style="margin:8px 0"><span class="cm">// ❌ Arrays.asList(int[]) returns
+// List&lt;int[]&gt; not List&lt;Integer&gt;!</span>
+<span class="ty">Arrays</span>.<span class="fn">asList</span>(<span class="kw">new</span> <span class="kw">int</span>[]{<span class="num">1</span>,<span class="num">2</span>});
+<span class="cm">// ✅</span>
+<span class="ty">Arrays</span>.<span class="fn">stream</span>(arr).<span class="fn">boxed</span>().<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">toList</span>());</pre>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--accent4)">🚫 Mutating outside variable</div>
+      <pre style="margin:8px 0"><span class="cm">// ❌ won't compile — local var must be
+// effectively final</span>
+<span class="kw">int</span> count <span class="op">=</span> <span class="num">0</span>;
+list.<span class="fn">stream</span>().<span class="fn">forEach</span>(x <span class="op">-></span> count++);
+<span class="cm">// ✅ use AtomicInteger or reduce/count</span>
+<span class="kw">long</span> cnt <span class="op">=</span> list.<span class="fn">stream</span>().<span class="fn">filter</span>(...).<span class="fn">count</span>();</pre>
+    </div>
+  </div>
+
+  <!-- ──────────────── LC PATTERNS ──────────────── -->
+  <h2 id="lc-patterns">🏆 LeetCode One-Liner Patterns <span class="tag pill-yellow">competitive</span></h2>
+
+  <h3>Frequency Map</h3>
+  <pre><span class="cm">// char freq from string</span>
+<span class="ty">Map</span>&lt;<span class="ty">Character</span>, <span class="ty">Long</span>&gt; freq <span class="op">=</span> s.<span class="fn">chars</span>()
+    .<span class="fn">mapToObj</span>(c <span class="op">-></span> (<span class="kw">char</span>) c)
+    .<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">groupingBy</span>(c <span class="op">-></span> c, <span class="ty">Collectors</span>.<span class="fn">counting</span>()));
+
+<span class="cm">// int freq from array</span>
+<span class="ty">Map</span>&lt;<span class="ty">Integer</span>, <span class="ty">Long</span>&gt; freq <span class="op">=</span> <span class="ty">Arrays</span>.<span class="fn">stream</span>(nums).<span class="fn">boxed</span>()
+    .<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">groupingBy</span>(n <span class="op">-></span> n, <span class="ty">Collectors</span>.<span class="fn">counting</span>()));</pre>
+
+  <h3>Top-K Frequent Elements</h3>
+  <pre><span class="kw">int</span>[] topK <span class="op">=</span> <span class="ty">Arrays</span>.<span class="fn">stream</span>(nums).<span class="fn">boxed</span>()
+    .<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">groupingBy</span>(n <span class="op">-></span> n, <span class="ty">Collectors</span>.<span class="fn">counting</span>()))
+    .<span class="fn">entrySet</span>().<span class="fn">stream</span>()
+    .<span class="fn">sorted</span>(<span class="ty">Map.Entry</span>.&lt;<span class="ty">Integer</span>,<span class="ty">Long</span>&gt;<span class="fn">comparingByValue</span>().<span class="fn">reversed</span>())
+    .<span class="fn">limit</span>(k)
+    .<span class="fn">mapToInt</span>(<span class="ty">Map.Entry</span>::<span class="fn">getKey</span>)
+    .<span class="fn">toArray</span>();</pre>
+
+  <h3>Check Anagram</h3>
+  <pre><span class="kw">boolean</span> isAnagram <span class="op">=</span> s.<span class="fn">chars</span>().<span class="fn">sorted</span>().<span class="fn">equals</span>(t.<span class="fn">chars</span>().<span class="fn">sorted</span>()); <span class="cm">// ❌ wrong</span>
+<span class="cm">// Correct:</span>
+<span class="kw">boolean</span> isAnagram <span class="op">=</span> <span class="ty">Arrays</span>.<span class="fn">equals</span>(
+    s.<span class="fn">chars</span>().<span class="fn">sorted</span>().<span class="fn">toArray</span>(),
+    t.<span class="fn">chars</span>().<span class="fn">sorted</span>().<span class="fn">toArray</span>()
+);</pre>
+
+  <h3>Two Sum (find pair)</h3>
+  <pre><span class="ty">Set</span>&lt;<span class="ty">Integer</span>&gt; seen <span class="op">=</span> <span class="kw">new</span> <span class="ty">HashSet</span>&lt;&gt;();
+<span class="ty">Optional</span>&lt;<span class="kw">int</span>[]&gt; res <span class="op">=</span> <span class="ty">IntStream</span>.<span class="fn">range</span>(<span class="num">0</span>, nums.length)
+    .<span class="fn">filter</span>(i <span class="op">-></span> seen.<span class="fn">contains</span>(target <span class="op">-</span> nums[i]))
+    .<span class="fn">mapToObj</span>(i <span class="op">-></span> <span class="kw">new</span> <span class="kw">int</span>[]{i})  <span class="cm">// simplified</span>
+    .<span class="fn">findFirst</span>();</pre>
+
+  <h3>Prefix Sum Array</h3>
+  <pre><span class="kw">int</span>[] prefix <span class="op">=</span> <span class="kw">new</span> <span class="kw">int</span>[nums.length + <span class="num">1</span>];
+<span class="ty">IntStream</span>.<span class="fn">range</span>(<span class="num">0</span>, nums.length)
+    .<span class="fn">forEach</span>(i <span class="op">-></span> prefix[i+<span class="num">1</span>] <span class="op">=</span> prefix[i] <span class="op">+</span> nums[i]);</pre>
+
+  <h3>Group Anagrams</h3>
+  <pre><span class="ty">Map</span>&lt;<span class="ty">String</span>, <span class="ty">List</span>&lt;<span class="ty">String</span>&gt;&gt; groups <span class="op">=</span> <span class="ty">Arrays</span>.<span class="fn">stream</span>(strs)
+    .<span class="fn">collect</span>(<span class="ty">Collectors</span>.<span class="fn">groupingBy</span>(s <span class="op">-></span> {
+        <span class="kw">char</span>[] ch <span class="op">=</span> s.<span class="fn">toCharArray</span>();
+        <span class="ty">Arrays</span>.<span class="fn">sort</span>(ch);
+        <span class="kw">return</span> <span class="kw">new</span> <span class="ty">String</span>(ch);
+    }));
+<span class="ty">List</span>&lt;<span class="ty">List</span>&lt;<span class="ty">String</span>&gt;&gt; result <span class="op">=</span> <span class="kw">new</span> <span class="ty">ArrayList</span>&lt;&gt;(groups.<span class="fn">values</span>());</pre>
+
+  <h3>Unique element (single number)</h3>
+  <pre><span class="kw">int</span> single <span class="op">=</span> <span class="ty">Arrays</span>.<span class="fn">stream</span>(nums).<span class="fn">reduce</span>(<span class="num">0</span>, (a, b) <span class="op">-></span> a <span class="op">^</span> b);</pre>
+
+  <h3>Running Sum</h3>
+  <pre><span class="cm">// Java 9+: no clean stream way; use loop or scan</span>
+<span class="kw">int</span>[] runSum <span class="op">=</span> <span class="ty">IntStream</span>.<span class="fn">range</span>(<span class="num">0</span>, nums.length)
+    .<span class="fn">map</span>(i <span class="op">-></span> <span class="ty">Arrays</span>.<span class="fn">stream</span>(nums, <span class="num">0</span>, i+<span class="num">1</span>).<span class="fn">sum</span>())  <span class="cm">// O(n²) — use loop for O(n)</span>
+    .<span class="fn">toArray</span>();</pre>
+
+  <h3>Matrix row/col operations</h3>
+  <pre><span class="cm">// Sum of each row</span>
+<span class="kw">int</span>[] rowSums <span class="op">=</span> <span class="ty">Arrays</span>.<span class="fn">stream</span>(matrix)
+    .<span class="fn">mapToInt</span>(row <span class="op">-></span> <span class="ty">Arrays</span>.<span class="fn">stream</span>(row).<span class="fn">sum</span>())
+    .<span class="fn">toArray</span>();
+
+<span class="cm">// Find row index with max sum</span>
+<span class="kw">int</span> maxRowIdx <span class="op">=</span> <span class="ty">IntStream</span>.<span class="fn">range</span>(<span class="num">0</span>, matrix.length)
+    .<span class="fn">boxed</span>()
+    .<span class="fn">max</span>(<span class="ty">Comparator</span>.<span class="fn">comparingInt</span>(i <span class="op">-></span> <span class="ty">Arrays</span>.<span class="fn">stream</span>(matrix[i]).<span class="fn">sum</span>()))
+    .<span class="fn">orElse</span>(<span class="num">0</span>);</pre>
+
+  <div style="height:60px"></div>
+</main>
+</div>
+
+<script>
+  // Active nav link on scroll
+  const sections = document.querySelectorAll('h2[id]');
+  const navLinks = document.querySelectorAll('nav a');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => {
+      if (window.scrollY >= s.offsetTop - 100) current = s.id;
+    });
+    navLinks.forEach(a => {
+      a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+    });
+  });
+</script>
+</body>
+</html>
